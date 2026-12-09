@@ -9,6 +9,7 @@ if status is-interactive
 end
 
 alias upd="sudo emerge --ask --update --deep --newuse -q @world"
+alias bye="sudo poweroff"
 alias f="clear && fastfetch"
 alias clock="tty-clock -c -s -C 7"
 alias gitsync="dots-sync"

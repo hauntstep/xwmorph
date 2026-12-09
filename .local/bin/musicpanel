@@ -1,0 +1,19 @@
+#!/bin/bash
+tput civis; trap 'tput cnorm; clear; exit' INT TERM
+fmt() { printf '%d:%02d' $(($1/60)) $(($1%60)); }
+clear
+while true; do
+  if ! st=$(playerctl status 2>/dev/null); then
+    tput cup 0 0; printf 'no player\033[K'; sleep 1; continue
+  fi
+  t=$(playerctl metadata title); a=$(playerctl metadata artist)
+  p=$(playerctl position 2>/dev/null | cut -d. -f1); p=${p:-0}
+  l=$(playerctl metadata mpris:length 2>/dev/null); l=$(( ${l:-0}/1000000 ))
+  w=$(( $(tput cols) - 14 )); [ $w -lt 10 ] && w=10
+  f=0; [ $l -gt 0 ] && f=$(( p*w/l ))
+  bar=$(printf '%*s' $f '' | tr ' ' '#')$(printf '%*s' $((w-f)) '' | tr ' ' '-')
+  tput cup 0 0
+  printf '%s\033[K\n%s\033[K\n\n%s %s %s\033[K\n\n' "$t" "$a" "$(fmt $p)" "$bar" "$(fmt $l)"
+  printf '[space] play/pause  [n] next  [p] prev  [q] quit  (%s)\033[K' "$st"
+  read -rsn1 -t 0.5 k && case $k in ' ') playerctl play-pause;; n) playerctl next;; p) playerctl previous;; q) tput cnorm; clear; exit;; esac
+done

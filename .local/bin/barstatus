@@ -1,5 +1,17 @@
-#!/bin/sh
+#!/bin/bash
 while true; do
-  xsetroot -name "$(date +%T)"
+  if [ -s /tmp/xwm-pending ]; then
+    s="▶ $(cat /tmp/xwm-pending)"
+  else
+    s=$(date +%T)
+    st=$(playerctl status 2>/dev/null)
+    if [ "$st" = Playing ] || [ "$st" = Paused ]; then
+      t=$(playerctl metadata --format '{{artist}} - {{title}}' 2>/dev/null)
+      t=${t:0:40}
+      [ "$st" = Playing ] && i="♪" || i="‖"
+      s="$i $t | $s"
+    fi
+  fi
+  xsetroot -name "$s"
   sleep 1
 done

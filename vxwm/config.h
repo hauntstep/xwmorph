@@ -173,6 +173,7 @@ static const Key keys[] = {
 	TAGKEYS(                        XK_8,                      7)
 	TAGKEYS(                        XK_9,                      8)
 	{ MODKEY|ShiftMask,             XK_q,      quit,           {0} },
+    { MODKEY, XK_End, spawn, SHCMD("playerctl play-pause") },
     { MODKEY|ShiftMask,   XK_s, spawn, SHCMD("maim -s -u | xclip -selection clipboard -t image/png") },
     { MODKEY|ControlMask, XK_s, spawn, SHCMD("maim -s -u ~/screenshots/$(date +%F_%H-%M-%S).png") },
     { MODKEY,             XK_e, spawn, SHCMD("thunar") },

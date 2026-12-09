@@ -1,0 +1,27 @@
+#!/bin/bash
+menu() { rofi -dmenu -i -p "$1"; }
+
+area() {
+  geo=$(slop -f '%x %y %w %h' -b 2) || return
+  read -r x y w h <<< "$geo"
+  [ "$w" -lt 120 ] && w=700
+  [ "$h" -lt 80 ] && h=420
+  cls="area$$"
+  kitty --class "$cls" -e sh -c "$1" &
+  id=$(xdotool search --sync --limit 1 --class "$cls")
+  xdotool windowsize "$id" "$w" "$h" windowmove "$id" "$x" "$y"
+}
+
+case "$(printf '%s\n' term 'tui utils' music browser social fastfetch Quit | menu '')" in
+  term) area fish ;;
+  'tui utils')
+    c=$(printf '%s\n' btop yazi cava 'tty-clock -sc' | menu tui)
+    [ -n "$c" ] && area "$c" ;;
+  music) area musicpanel ;;
+  browser) flatpak run app.zen_browser.zen & ;;
+  social)
+    c=$(printf '%s\n' telegram-desktop discord | menu social)
+    [ -n "$c" ] && $c & ;;
+  fastfetch) area 'fastfetch; read x' ;;
+  Quit) pkill -x xwmorph ;;
+esac

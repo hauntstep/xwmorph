@@ -1,4 +1,13 @@
 #!/bin/sh
-wal -n --backend haishoku -i "$1"
-xrdb -merge ~/.cache/wal/colors.Xresources
+wal -n --backend haishoku -i "$1" || exit 1
+. "$HOME/.cache/wal/colors.sh"
+cat > "$HOME/.cache/wal/xwmorph.Xresources" << EOF
+dwm.normbgcolor: #000000
+dwm.normbordercolor: #1c1c1c
+dwm.normfgcolor: #ffffff
+dwm.selfgcolor: #000000
+dwm.selbgcolor: #ffffff
+dwm.selbordercolor: $color3
+EOF
+xrdb -merge "$HOME/.cache/wal/xwmorph.Xresources"
 feh --bg-fill "$1"
