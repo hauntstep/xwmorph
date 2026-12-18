@@ -1,0 +1,18 @@
+#!/bin/sh
+arg="$1"
+
+if [ $arg != "-h" ]; then
+        echo "Run rxm -h for help"
+fi
+
+if [ $arg = "-d" ]; then
+        killall xwmorph 2>/dev/null
+        dbus-run-session xwmorph -ignoreautostart
+elif [ $arg = "-h" ]; then
+        echo "rxm:                A tool designed for quickly restarting xwmorph"
+        echo "rxm -d:             Restarts xwmorph with dbus-run-session"
+        echo "rxm -h:             Show this message"
+else
+        killall xwmorph 2>/dev/null
+        xwmorph -ignoreautostart
+fi

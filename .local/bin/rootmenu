@@ -1,27 +1,19 @@
 #!/bin/bash
-menu() { rofi -dmenu -i -p "$1"; }
-
-area() {
-  geo=$(slop -f '%x %y %w %h' -b 2) || return
-  read -r x y w h <<< "$geo"
-  [ "$w" -lt 120 ] && w=700
-  [ "$h" -lt 80 ] && h=420
-  cls="area$$"
-  kitty --class "$cls" -e sh -c "$1" &
-  id=$(xdotool search --sync --limit 1 --class "$cls")
-  xdotool windowsize "$id" "$w" "$h" windowmove "$id" "$x" "$y"
-}
-
-case "$(printf '%s\n' term 'tui utils' music browser social fastfetch Quit | menu '')" in
-  term) area fish ;;
-  'tui utils')
-    c=$(printf '%s\n' btop yazi cava 'tty-clock -sc' | menu tui)
-    [ -n "$c" ] && area "$c" ;;
-  music) area musicpanel ;;
-  browser) flatpak run app.zen_browser.zen & ;;
-  social)
-    c=$(printf '%s\n' telegram-desktop discord | menu social)
-    [ -n "$c" ] && $c & ;;
-  fastfetch) area 'fastfetch; read x' ;;
-  Quit) pkill -x xwmorph ;;
-esac
+x() { xrdb -query | awk -v k="dwm.$1:" '$1==k{print $2}'; }
+bg=$(x normbgcolor); fg=$(x normfgcolor); ac=$(x selbordercolor); bd=$(x normbordercolor)
+mkdir -p ~/.config/jgmenu
+cat > ~/.config/jgmenu/jgmenurc << EOC
+menu_width = 170
+stay_alive = 0
+item_height = 24
+font = Noto Sans 10
+menu_border = 2
+color_menu_bg = ${bg:-#000000} 92
+color_menu_border = ${ac:-#ffffff} 100
+color_norm_fg = ${fg:-#ffffff} 100
+color_sel_bg = ${ac:-#ffffff} 100
+color_sel_fg = ${bg:-#000000} 100
+color_sep_fg = ${bd:-#444444} 100
+EOC
+pkill -x jgmenu 2>/dev/null
+exec jgmenu --at-pointer --csv-file="$HOME/.config/jgmenu/root.csv" --config-file="$HOME/.config/jgmenu/jgmenurc"

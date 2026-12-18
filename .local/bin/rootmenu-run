@@ -1,0 +1,24 @@
+#!/bin/bash
+accent=$(xrdb -query | awk '/dwm.selbordercolor/{print $2}')
+hx=${accent#\#}; hx=${hx:-7f9bca}
+col=$(awk -v r=$((16#${hx:0:2})) -v g=$((16#${hx:2:2})) -v b=$((16#${hx:4:2})) \
+  'BEGIN{printf "%.3f,%.3f,%.3f,0.45", r/255, g/255, b/255}')
+
+area() {
+  name=$1; shift
+  echo "$name" > /tmp/xwm-pending
+  xsetroot -name "▶ $name||$(date +%T)"
+  geo=$(slop -l -c "$col" -b 2 -f '%x %y %w %h')
+  rc=$?
+  rm -f /tmp/xwm-pending
+  [ $rc -ne 0 ] && return
+  read -r x y w h <<< "$geo"
+  [ "$w" -lt 120 ] && w=700
+  [ "$h" -lt 80 ] && h=420
+  cls="area$$"
+  kitty --class "$cls" --title "$name" -e sh -c "$*" &
+  id=$(timeout 5 xdotool search --sync --limit 1 --class "$cls") || return
+  xdotool windowsize "$id" "$w" "$h" windowmove "$id" "$x" "$y"
+}
+
+[ "$1" = area ] && { shift; area "$@"; }
