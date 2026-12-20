@@ -1,0 +1,28 @@
+@import "../../.cache/wal/colors.scss";
+@import "../../.cache/wal/accent.scss";
+
+* { all: unset; font-family: "Noto Sans"; }
+
+.player {
+  background-color: rgba($background, 0.85);
+  border: 2px solid $accent;
+  border-radius: 12px;
+  padding: 12px;
+}
+.cover { min-width: 96px; min-height: 96px; border-radius: 8px; background-size: cover; background-position: center; }
+.title { color: $foreground; font-weight: bold; font-size: 15px; }
+.artist { color: $color8; font-size: 12px; }
+progressbar trough { background-color: rgba($foreground, 0.15); min-height: 6px; border-radius: 3px; }
+progressbar progress { background-color: $accent; min-height: 6px; border-radius: 3px; }
+.btn { color: $foreground; font-size: 18px; padding: 2px 8px; border-radius: 6px; transition: all 200ms ease; }
+.btn:hover { background-color: rgba($accent, 0.3); }
+.play { color: $accent; }
+
+.pill {
+  background-color: rgba($background, 0.85);
+  border: 2px solid $accent;
+  border-radius: 999px;
+  padding: 4px 14px;
+}
+.pill-icon { color: $accent; font-size: 14px; }
+.pill-text { color: $foreground; font-size: 13px; }

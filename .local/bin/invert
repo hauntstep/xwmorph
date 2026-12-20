@@ -1,0 +1,63 @@
+#!/bin/bash
+cache="$HOME/.cache/wal"
+state="$cache/invert"
+cur=$(cat "$state" 2>/dev/null || echo 0)
+case "$1" in
+  on) new=1 ;;
+  off) new=0 ;;
+  apply) new=$cur ;;
+  *) new=$((1-cur)) ;;
+esac
+echo "$new" > "$state"
+
+inv() {
+  h=${1#\#}
+  printf '#%02x%02x%02x' $((255-16#${h:0:2})) $((255-16#${h:2:2})) $((255-16#${h:4:2}))
+}
+
+# bar and window borders
+if [ -f "$cache/xwmorph.Xresources" ]; then
+  tmp=$(mktemp)
+  while read -r k v; do
+    [ -z "$v" ] && continue
+    if [ "$new" = 1 ]; then
+      case "$k" in
+        dwm.selbordercolor:) v="#000000" ;;
+        dwm.normbordercolor:) v="#8a8a8a" ;;
+        *) v=$(inv "$v") ;;
+      esac
+    fi
+    echo "$k $v"
+  done < "$cache/xwmorph.Xresources" > "$tmp"
+  xrdb -merge "$tmp"
+  rm -f "$tmp"
+fi
+
+# terminal colors
+if [ -f "$cache/colors-kitty.conf" ]; then
+  kc="$cache/kitty-current.conf"
+  : > "$kc"
+  while read -r k v _; do
+    case "$k" in
+      foreground|background|cursor|color[0-9]|color1[0-5])
+        [ "$new" = 1 ] && v=$(inv "$v")
+        echo "$k $v" >> "$kc" ;;
+    esac
+  done < "$cache/colors-kitty.conf"
+  for s in /tmp/kitty-*; do
+    [ -S "$s" ] && kitty @ --to "unix:$s" set-colors -a -c "$kc" 2>/dev/null
+  done
+fi
+
+# rofi
+if [ "$new" = 1 ]; then m=light; else m=dark; fi
+[ -f "$cache/colors-rofi-$m.rasi" ] && cp "$cache/colors-rofi-$m.rasi" "$cache/rofi-current.rasi"
+
+# wallpaper pair, only on toggle (not on apply, so walp keeps its own picture)
+if [ "$1" != apply ] && [ -f "$HOME/.config/invert-walls" ]; then
+  if [ "$new" = 1 ]; then key=inverted; else key=normal; fi
+  w=$(awk -F= -v k="$key" '$1==k{print $2}' "$HOME/.config/invert-walls")
+  [ -f "$w" ] && feh --bg-fill "$w"
+fi
+
+command -v xdotool >/dev/null && xdotool key super+F5

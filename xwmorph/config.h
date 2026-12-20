@@ -173,6 +173,7 @@ static const Key keys[] = {
 	TAGKEYS(                        XK_8,                      7)
 	TAGKEYS(                        XK_9,                      8)
 	{ MODKEY|ShiftMask,             XK_q,      quit,           {0} },
+    { MODKEY|ShiftMask, XK_i, spawn, SHCMD("invert") },
     { MODKEY, XK_End, spawn, SHCMD("playerctl play-pause") },
     { MODKEY|ShiftMask,   XK_s, spawn, SHCMD("g=$(slop -f %g) && sleep 0.3 && maim -u -g \"$g\" | xclip -selection clipboard -t image/png") },
     { MODKEY|ControlMask, XK_s, spawn, SHCMD("g=$(slop -f %g) && sleep 0.3 && maim -u -g \"$g\" ~/screenshots/$(date +%F_%H-%M-%S).png") },

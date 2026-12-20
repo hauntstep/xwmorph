@@ -1,0 +1,42 @@
+(defpoll player :interval "1s"
+  :initial "{\"title\":\"\",\"artist\":\"\",\"status\":\"Stopped\",\"art\":\"\",\"length\":0}"
+  "~/.config/eww/scripts/player.sh")
+(defpoll pos :interval "1s" :initial "0"
+  "playerctl position 2>/dev/null | cut -d. -f1")
+
+(defwidget playerbox []
+  (box :class "player" :orientation "h" :space-evenly false :spacing 14
+    (box :class "cover" :style "background-image: url('${player.art}');")
+    (box :orientation "v" :space-evenly false :valign "center" :spacing 6 :hexpand true
+      (label :class "title" :halign "start" :limit-width 28
+             :text {player.title ?: "ничего не играет"})
+      (label :class "artist" :halign "start" :limit-width 30 :text {player.artist})
+      (progress :class "bar" :orientation "h"
+                :value {player.length > 0 ? pos * 100 / player.length : 0})
+      (box :class "btns" :halign "center" :space-evenly false :spacing 18
+        (button :class "btn" :onclick "playerctl previous" "⏮")
+        (button :class "btn play" :onclick "playerctl play-pause"
+                {player.status == "Playing" ? "⏸" : "▶"})
+        (button :class "btn" :onclick "playerctl next" "⏭")))))
+
+(defwidget pillbox []
+  (eventbox :cursor "pointer"
+            :onhover "eww active-windows | grep -q '^music:' || eww open music"
+            :onclick "eww open --toggle music"
+    (box :class "pill" :space-evenly false :spacing 8
+      (label :class "pill-icon" :text {player.status == "Playing" ? "♪" : "‖"})
+      (label :class "pill-text" :limit-width 26 :text {player.title}))))
+
+(defwindow music
+  :monitor 0
+  :geometry (geometry :x "0px" :y "40px" :width "430px" :height "130px" :anchor "top center")
+  :stacking "fg"
+  :wm-ignore true
+  (eventbox :onhoverlost "eww close music" (playerbox)))
+
+(defwindow musicpill
+  :monitor 0
+  :geometry (geometry :x "24px" :y "-24px" :width "260px" :height "34px" :anchor "bottom left")
+  :stacking "fg"
+  :wm-ignore true
+  (pillbox))

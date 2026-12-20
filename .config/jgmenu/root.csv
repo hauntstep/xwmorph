@@ -1,0 +1,18 @@
+term,rootmenu-run area term fish
+tui utils,^checkout(tui)
+^sep()
+browser,flatpak run app.zen_browser.zen
+social,^checkout(social)
+^sep()
+fastfetch,rootmenu-run area fastfetch "fastfetch; read -r _"
+music,rootmenu-run area music musicpanel
+^sep()
+Quit,pkill -x xwmorph
+^tag(tui)
+btop,rootmenu-run area btop btop
+yazi,rootmenu-run area yazi yazi
+cava,rootmenu-run area cava cava
+tty-clock,rootmenu-run area tty-clock "tty-clock -sc"
+^tag(social)
+telegram,telegram-desktop
+discord,discord
