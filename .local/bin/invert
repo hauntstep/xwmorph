@@ -33,13 +33,21 @@ if [ -f "$cache/xwmorph.Xresources" ]; then
   rm -f "$tmp"
 fi
 
-# terminal colors
+# terminal: same background and text color as the bar
+bg=$(xrdb -query | awk '$1=="dwm.normbgcolor:"{print $2}')
+fg=$(xrdb -query | awk '$1=="dwm.normfgcolor:"{print $2}')
+if [ -z "$bg" ]; then [ "$new" = 1 ] && bg="#ffffff" || bg="#000000"; fi
+if [ -z "$fg" ]; then [ "$new" = 1 ] && fg="#000000" || fg="#ffffff"; fi
+
 if [ -f "$cache/colors-kitty.conf" ]; then
   kc="$cache/kitty-current.conf"
   : > "$kc"
   while read -r k v _; do
     case "$k" in
-      foreground|background|cursor|color[0-9]|color1[0-5])
+      background) echo "background $bg" >> "$kc" ;;
+      foreground) echo "foreground $fg" >> "$kc" ;;
+      cursor) echo "cursor $fg" >> "$kc" ;;
+      color[0-9]|color1[0-5])
         [ "$new" = 1 ] && v=$(inv "$v")
         echo "$k $v" >> "$kc" ;;
     esac
@@ -53,7 +61,7 @@ fi
 if [ "$new" = 1 ]; then m=light; else m=dark; fi
 [ -f "$cache/colors-rofi-$m.rasi" ] && cp "$cache/colors-rofi-$m.rasi" "$cache/rofi-current.rasi"
 
-# wallpaper pair, only on toggle (not on apply, so walp keeps its own picture)
+# wallpaper pair, only on toggle
 if [ "$1" != apply ] && [ -f "$HOME/.config/invert-walls" ]; then
   if [ "$new" = 1 ]; then key=inverted; else key=normal; fi
   w=$(awk -F= -v k="$key" '$1==k{print $2}' "$HOME/.config/invert-walls")
