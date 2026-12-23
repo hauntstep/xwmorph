@@ -38,7 +38,7 @@ vxwm/                исходники vxwm с моим config.h и modules.h
 git clone https://github.com/hauntstep/xwmorph.git ~/xwmorph
 cd ~/xwmorph
 ./install.sh
-``` (скоро будет, еще не доработано.)
+``` 
 
 ## ручная установка
 
