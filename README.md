@@ -40,7 +40,7 @@ cd ~/xwmorph
 ./install.sh
 ```
 
-> Not available yet — the installer is still being worked on.
+> now, available.
 
 ## Manual installation
 
